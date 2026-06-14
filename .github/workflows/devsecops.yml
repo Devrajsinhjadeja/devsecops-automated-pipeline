@@ -1,0 +1,28 @@
+name: DevSecOps Automated Pipeline
+
+# Kyun: Yeh pipeline kab chalegi? Jab bhi hum main branch par code push karenge.
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+    # Step 1: GitHub ke server par hamara code le kar aao
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    # Step 2: GitHub ke server par hamari Docker image build karo
+    - name: Build Docker Image
+      run: docker build -t my-secure-app:${{ github.sha }} .
+
+    # Step 3: Trivy tool se us image ko automatically scan karo
+    - name: Run Trivy Security Scan
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: 'my-secure-app:${{ github.sha }}'
+        format: 'table'
+        exit-code: '0' # Abhi hum pipeline ko fail nahi kar rahe, sirf report dekhenge
+        severity: 'HIGH,CRITICAL'
